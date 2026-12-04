@@ -43,7 +43,8 @@ const (
 	pgpPublicEnd   = "-----END PGP PUBLIC KEY BLOCK-----"
 )
 
-// sshKeyTypes are the SSH key types that x/crypto/ssh verifies.
+// sshKeyTypes are the SSH key types the hook accepts for tag signatures;
+// x/crypto/ssh parses more, such as ML-DSA, and those are refused.
 var sshKeyTypes = map[string]bool{
 	ssh.KeyAlgoED25519:    true,
 	ssh.KeyAlgoECDSA256:   true,

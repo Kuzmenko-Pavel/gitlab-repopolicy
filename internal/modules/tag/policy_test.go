@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"crypto/rand"
 	"fmt"
-	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
@@ -145,15 +144,11 @@ func fakePrivateKey(typ, body string) string {
 
 func TestAcceptance_Keys(t *testing.T) {
 	e, other := newPGP(t, pgpOptions{}), newPGP(t, pgpOptions{})
-	// The wire format of an ssh-dss key; only the sizes of P and Q matter.
-	one := big.NewInt(1)
-	dsaPub, err := ssh.ParsePublicKey(ssh.Marshal(struct {
-		Name       string
-		P, Q, G, Y *big.Int
-	}{"ssh-dss", new(big.Int).Lsh(one, 1023), new(big.Int).Lsh(one, 159), one, one}))
-	require.NoError(t, err)
 	ed := newSSH(t, "ed25519")
-	cert := &ssh.Certificate{Key: ed.signer.PublicKey(), CertType: ssh.UserCert, ValidBefore: ssh.CertTimeInfinity}
+	cert := &ssh.Certificate{
+		Key: ed.signer.PublicKey(), CertType: ssh.UserCert,
+		ValidPrincipals: []string{"lead"}, ValidBefore: ssh.CertTimeInfinity,
+	}
 	require.NoError(t, cert.SignCert(rand.Reader, ed.signer))
 
 	cases := map[string]struct {
@@ -163,7 +158,7 @@ func TestAcceptance_Keys(t *testing.T) {
 		"two blocks":          {armorPublic(t, e) + "\n" + armorPublic(t, other), "exactly one armored public key block"},
 		"text after block":    {armorPublic(t, e) + "\ntrailing", "exactly one armored public key block"},
 		"signature block":     {"-----BEGIN PGP SIGNATURE-----\nabc\n-----END PGP SIGNATURE-----", "armored public key block"},
-		"ssh-dss":             {strings.TrimSpace(string(ssh.MarshalAuthorizedKey(dsaPub))), "ssh-dss is not supported"},
+		"unsupported type":    {newSSH(t, "mldsa44").line, "SSH key type ssh-mldsa-44 is not supported"},
 		"certificate":         {strings.TrimSpace(string(ssh.MarshalAuthorizedKey(cert))), "certificates are not supported"},
 		"options":             {`no-pty ` + ed.line, "without options"},
 		"two lines":           {ed.line + "\n" + ed.line, "one line"},

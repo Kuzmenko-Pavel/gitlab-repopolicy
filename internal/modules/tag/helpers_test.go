@@ -7,6 +7,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
@@ -118,6 +119,8 @@ func newSSH(t *testing.T, kind string) sshKey {
 		priv, err = ecdsa.GenerateKey(elliptic.P521(), rand.Reader)
 	case "rsa":
 		priv, err = rsa.GenerateKey(rand.Reader, 2048)
+	case "mldsa44":
+		priv, err = mldsa.GenerateKey(mldsa.MLDSA44())
 	default:
 		t.Fatalf("unknown key kind %s", kind)
 	}

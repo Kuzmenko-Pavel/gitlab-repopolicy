@@ -172,7 +172,7 @@ This is a basic single-server installation. The [installation guide](docs/user/a
 | 19.3 (19.3.5) | supported |
 | 19.2 (19.2.8) | supported |
 
-The e2e matrix runs on the current and the two previous minor versions of GitLab CE, nightly on `latest`. EE and any tier are supported by the same code: only Free features are used. GitLab.com and GitLab Dedicated are not supported.
+The e2e matrix runs on the current and the two previous minor versions of GitLab CE, the weekly run on `latest`. EE and any tier are supported by the same code: only Free features are used. GitLab.com and GitLab Dedicated are not supported.
 
 ## Performance
 

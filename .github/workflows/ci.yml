@@ -111,6 +111,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      # upload of the gosec report to code scanning
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,4 +125,18 @@ jobs:
           cache-dependency-path: |
             go.sum
             tools/*/go.sum
-      - run: make security-sast security-dependency-scan security-secret-scan
+      # Separate steps: a gosec finding does not hide the results of the other scans.
+      - run: make security-sast
+      # The report goes to code scanning also when gosec fails the job. The
+      # analysis is of the checked out head commit, not of the merge commit.
+      - if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: bin/reports/gosec.sarif
+          category: gosec
+          ref: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+          sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      - if: ${{ !cancelled() }}
+        run: make security-dependency-scan
+      - if: ${{ !cancelled() }}
+        run: make security-secret-scan

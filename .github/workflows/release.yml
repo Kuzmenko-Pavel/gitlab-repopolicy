@@ -33,6 +33,8 @@ jobs:
     needs: verify-tag
     permissions:
       contents: read
+      # the security job of ci uploads the gosec report to code scanning
+      security-events: write
     uses: ./.github/workflows/ci.yml
 
   e2e:

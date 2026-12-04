@@ -103,7 +103,7 @@ Gitaly has several git builds; the hook gets `gitaly-git-prev`. The wrapper pass
 
 **Compatibility corpus.** `tests/corpus/<module>/valid` holds files that the current and every next version must accept, `invalid` holds files they must reject. Together with `examples/` the corpus only grows: files in `valid` are never deleted or changed. If a previous minor-version tag exists, integration checks the same PATHPOLICY and TAGPOLICY files with its binary. Without that tag, the step reports a skip. Marked quotes from `examples/` and `config/` are compared exactly; complete inline policies pass the local validator. Teaching fragments without `version` are not complete files.
 
-**Fuzz.** The targets live in the packages next to the code, the corpus in `testdata/fuzz/`. `make test-fuzz` runs each one for `FUZZTIME` (`30s` by default, `10m` in nightly). A crash found stays in `testdata/fuzz/` together with the fix.
+**Fuzz.** The targets live in the packages next to the code, the corpus in `testdata/fuzz/`. `make test-fuzz` runs each one for `FUZZTIME` (`30s` by default, `10m` in the weekly run). The input the weekly run failed on is kept in the `fuzz-testdata` artifact for 14 days. A crash found stays in `testdata/fuzz/` together with the fix.
 
 **Load.** `make test-load` runs hook benchmarks on synthetic repositories: 100 thousand files, a diff of 50 thousand paths, a merge request of 500 commits, the fast path without a policy.
 
